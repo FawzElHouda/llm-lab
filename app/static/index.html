@@ -3,40 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LLM Lab Fawz El Houda </title>
+<meta name="theme-color" content="#101916">
+<title>Polytech Sousse — Assistant</title>
 <style>
-  :root { color-scheme: light dark; --bord: #8884; --accent: #2563eb; }
+  :root {
+    color-scheme: dark;
+    --ink: #f2f5ec;
+    --muted: #a4b0a5;
+    --line: rgba(206, 226, 202, .13);
+    --panel: rgba(25, 38, 31, .82);
+    --blue: #78b7ff;
+    --blue-ink: #0c1b2b;
+    --bg: #101916;
+    --serif: Georgia, 'Times New Roman', serif;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; }
-  header { padding: 12px 16px; border-bottom: 1px solid var(--bord); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  header h1 { font-size: 18px; margin: 0; flex: 1; }
-  #etat { font-size: 13px; opacity: .8; }
-  #code { width: 150px; }
-  main { flex: 1; overflow-y: auto; padding: 16px; max-width: 800px; width: 100%; margin: 0 auto; }
-  .msg { padding: 10px 14px; border-radius: 12px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .user { background: var(--accent); color: #fff; margin-left: 15%; }
-  .assistant { border: 1px solid var(--bord); margin-right: 15%; }
-  .mesure { font-size: 12px; opacity: .7; margin: -4px 0 8px 4px; }
-  .sources { font-size: 12px; opacity: .85; margin: -4px 0 8px 4px; }
-  .sources span { border-bottom: 1px dotted currentColor; cursor: help; margin-right: 10px; }
-  form { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--bord); max-width: 800px; width: 100%; margin: 0 auto; }
-  textarea, input { font: inherit; padding: 8px 10px; border: 1px solid var(--bord); border-radius: 8px; background: transparent; color: inherit; }
-  textarea { flex: 1; resize: none; height: 46px; }
-  button { font: inherit; padding: 8px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
-  button:disabled { opacity: .5; cursor: default; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at 82% 0%, rgba(54, 112, 176, .23), transparent 34rem),
+      radial-gradient(ellipse at 5% 76%, rgba(38, 82, 138, .16), transparent 30rem), var(--bg);
+  }
+  .shell { min-height: 100vh; display: flex; flex-direction: column; }
+  header {
+    min-height: 78px; padding: 16px clamp(20px, 5vw, 72px); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: rgba(13, 21, 17, .7);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+  .mark { width: 38px; height: 38px; border: 1px solid rgba(120,183,255,.55); border-radius: 50%; display: grid; place-items: center; color: var(--blue); font: 18px var(--serif); }
+  header h1 { margin: 0; font-size: 14px; letter-spacing: .13em; text-transform: uppercase; font-weight: 650; }
+  header h1 small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; letter-spacing: .2em; font-weight: 500; }
+  .connection { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+  .connection::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 12px rgba(120,183,255,.7); }
+  #etat { max-width: 360px; }
+  #code { width: 142px; }
+  input, textarea { font: inherit; color: var(--ink); padding: 10px 13px; border: 1px solid var(--line); border-radius: 11px; background: rgba(10, 17, 13, .55); outline: none; transition: border-color .2s, box-shadow .2s; }
+  input:focus, textarea:focus { border-color: rgba(120,183,255,.65); box-shadow: 0 0 0 3px rgba(120,183,255,.1); }
+  input::placeholder, textarea::placeholder { color: #809084; }
+  main { width: min(100% - 40px, 820px); margin: 0 auto; flex: 1; padding: clamp(36px, 7vh, 76px) 0 24px; }
+  .intro { margin: 0 0 34px; }
+  .eyebrow { color: var(--blue); text-transform: uppercase; font-size: 10px; letter-spacing: .24em; font-weight: 700; }
+  .intro h2 { margin: 10px 0 10px; max-width: 660px; font: 400 clamp(34px, 6vw, 58px)/1.08 var(--serif); letter-spacing: -.035em; }
+  .intro h2 em { color: var(--blue); font-style: normal; }
+  .intro p { max-width: 550px; margin: 0; color: var(--muted); font-size: 14px; }
+  .suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .suggestion { color: #d8e2d7; background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; font-size: 12px; cursor: pointer; transition: .2s ease; }
+  .suggestion:hover { border-color: rgba(120,183,255,.55); color: var(--blue); transform: translateY(-1px); }
+  #fil { min-height: 80px; }
+  .msg { padding: 14px 17px; border-radius: 15px; margin: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; animation: arrive .25s ease-out; }
+  .user { margin-left: 13%; color: var(--blue-ink); background: var(--blue); border-bottom-right-radius: 4px; }
+  .assistant { margin-right: 13%; background: var(--panel); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .mesure { color: var(--muted); font-size: 11px; margin: -5px 0 11px 5px; }
+  .sources { color: var(--muted); font-size: 11px; margin: -4px 0 12px 5px; }
+  .sources span { display: inline-block; border: 1px solid var(--line); border-radius: 99px; padding: 2px 8px; margin: 3px 5px 0 0; cursor: help; }
+  .sources span:hover { color: var(--blue); border-color: rgba(120,183,255,.45); }
+  .composer-wrap { position: sticky; bottom: 0; padding: 18px 20px 22px; background: linear-gradient(transparent, rgba(16,25,22,.96) 22%); }
+  form { width: min(100%, 820px); margin: 0 auto; padding: 7px; display: flex; align-items: end; gap: 9px; border: 1px solid rgba(206,226,202,.18); border-radius: 17px; background: #18231d; box-shadow: 0 16px 50px rgba(0,0,0,.22); }
+  textarea { flex: 1; resize: none; min-height: 46px; max-height: 130px; border: 0; background: transparent; padding: 10px 12px; }
+  textarea:focus { box-shadow: none; }
+  button#envoyer { min-height: 42px; padding: 0 19px; border: 0; border-radius: 11px; color: var(--blue-ink); background: var(--blue); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: filter .2s, transform .2s; }
+  button#envoyer:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  button#envoyer:disabled { opacity: .55; cursor: default; transform: none; }
+  footer { width: min(100% - 40px, 820px); margin: 0 auto; padding: 0 0 17px; color: #77867a; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 620px) {
+    header { gap: 11px; padding: 13px 18px; }
+    .connection { width: 100%; order: 3; }
+    #etat { max-width: calc(100% - 20px); }
+    #code { width: 125px; margin-left: auto; }
+    main { width: min(100% - 34px, 820px); padding-top: 38px; }
+    .intro { margin-bottom: 25px; }
+    .user { margin-left: 7%; }
+    .assistant { margin-right: 7%; }
+    .composer-wrap { padding-left: 12px; padding-right: 12px; }
+    button#envoyer { padding: 0 14px; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1> ChatBOT Polytech Sousse</h1>
-  <span id="etat">connexion…</span>
-  <input id="code" type="password" placeholder="Code d'accès" autocomplete="off">
-</header>
-<main id="fil"></main>
-<form id="saisie">
-  <textarea id="question" placeholder="Posez une question…" required></textarea>
-  <button id="envoyer">Envoyer</button>
-</form>
+<div class="shell">
+  <header>
+    <div class="brand"><div class="mark" aria-hidden="true">P</div><h1>Polytech Sousse<small>Assistant de l’école</small></h1></div>
+    <div class="connection"><span id="etat">Connexion…</span></div>
+    <input id="code" type="password" placeholder="Code d’accès" autocomplete="off" aria-label="Code d’accès">
+  </header>
+  <main>
+    <section class="intro" aria-label="Introduction">
+      <div class="eyebrow">Bienvenue · École Polytechnique de Sousse</div>
+      <h2>Une question ?<br><em>On vous éclaire.</em></h2>
+      <p>Renseignements sur l’école, ses formations et la vie étudiante. Posez votre question en français, simplement.</p>
+      <div class="suggestions" aria-label="Questions suggérées">
+        <button class="suggestion" type="button">Quelles formations sont proposées ?</button>
+        <button class="suggestion" type="button">Comment contacter les admissions ?</button>
+        <button class="suggestion" type="button">Où se trouve l’école ?</button>
+      </div>
+    </section>
+    <div id="fil" aria-live="polite"></div>
+  </main>
+  <div class="composer-wrap">
+    <form id="saisie">
+      <textarea id="question" placeholder="Écrivez votre question…" required aria-label="Votre question"></textarea>
+      <button id="envoyer" type="submit">Envoyer <span aria-hidden="true">↗</span></button>
+    </form>
+  </div>
+  <footer>Polytech Sousse <span aria-hidden="true">·</span> Assistant d’information</footer>
+</div>
 <script>
 const fil = document.getElementById('fil'), form = document.getElementById('saisie');
 const question = document.getElementById('question'), bouton = document.getElementById('envoyer');
@@ -114,6 +185,12 @@ form.addEventListener('submit', async (e) => {
 });
 question.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+});
+document.querySelectorAll('.suggestion').forEach((suggestion) => {
+  suggestion.addEventListener('click', () => {
+    question.value = suggestion.textContent;
+    form.requestSubmit();
+  });
 });
 etat(); setInterval(etat, 15000);
 </script>
